@@ -41,7 +41,7 @@ def load_label_map() -> dict:
 
 
 def parse_person_id(image_path: Path) -> str:
-    # Expects filenames like squat_p01_01.jpg -> returns "p01"
+    # Expects filenames like squat_s01_01.jpg -> returns "s01"
     parts = image_path.stem.split("_")
     if len(parts) >= 2 and parts[1].strip():
         return parts[1].strip().lower()
