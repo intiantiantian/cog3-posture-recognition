@@ -1,5 +1,5 @@
 {
-  "is_dummy_model": true,
+  "is_dummy_model": false,
   "required_landmarks": [
     11,
     12,
@@ -20,23 +20,24 @@
     "3": "Arms-overhead standing"
   },
   "train_counts_per_class": {
-    "Neutral standing": 24,
-    "Squat hold": 24,
-    "Lunge hold": 24,
-    "Arms-overhead standing": 24
+    "Neutral standing": 60,
+    "Squat hold": 54,
+    "Lunge hold": 49,
+    "Arms-overhead standing": 50
   },
   "test_counts_per_class": {
-    "Neutral standing": 8,
-    "Squat hold": 8,
-    "Lunge hold": 8,
-    "Arms-overhead standing": 8
+    "Neutral standing": 39,
+    "Squat hold": 35,
+    "Lunge hold": 33,
+    "Arms-overhead standing": 32
   },
   "train_person_ids": [
-    "p01",
-    "p03",
-    "p04"
+    "s01",
+    "s03",
+    "s04"
   ],
   "test_person_ids": [
-    "p02"
+    "s02",
+    "s05"
   ]
 }

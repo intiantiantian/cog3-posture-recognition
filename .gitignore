@@ -2,3 +2,4 @@ dataset_raw/
 __pycache__/ 
 *.pyc 
 shared/pose_landmarker_lite.task
+dataset_raw/

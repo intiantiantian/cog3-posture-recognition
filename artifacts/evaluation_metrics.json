@@ -1,69 +1,69 @@
 {
-  "is_dummy_model": true,
-  "overall_accuracy": 1.0,
+  "is_dummy_model": false,
+  "overall_accuracy": 0.9136690647482014,
   "classification_report": {
     "Neutral standing": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 8.0
+      "precision": 0.95,
+      "recall": 0.9743589743589743,
+      "f1-score": 0.9620253164556962,
+      "support": 39.0
     },
     "Squat hold": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 8.0
+      "precision": 0.8648648648648649,
+      "recall": 0.9142857142857143,
+      "f1-score": 0.8888888888888888,
+      "support": 35.0
     },
     "Lunge hold": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 8.0
+      "precision": 0.84375,
+      "recall": 0.8181818181818182,
+      "f1-score": 0.8307692307692308,
+      "support": 33.0
     },
     "Arms-overhead standing": {
       "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 8.0
-    },
-    "accuracy": 1.0,
-    "macro avg": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
+      "recall": 0.9375,
+      "f1-score": 0.967741935483871,
       "support": 32.0
+    },
+    "accuracy": 0.9136690647482014,
+    "macro avg": {
+      "precision": 0.9146537162162163,
+      "recall": 0.9110816267066267,
+      "f1-score": 0.9123563428994217,
+      "support": 139.0
     },
     "weighted avg": {
-      "precision": 1.0,
-      "recall": 1.0,
-      "f1-score": 1.0,
-      "support": 32.0
+      "precision": 0.9148490666925919,
+      "recall": 0.9136690647482014,
+      "f1-score": 0.9137642086600846,
+      "support": 139.0
     }
   },
   "confusion_matrix": [
     [
-      8,
+      38,
       0,
-      0,
+      1,
       0
     ],
     [
       0,
-      8,
-      0,
+      32,
+      3,
+      0
+    ],
+    [
+      2,
+      4,
+      27,
       0
     ],
     [
       0,
-      0,
-      8,
-      0
-    ],
-    [
-      0,
-      0,
-      0,
-      8
+      1,
+      1,
+      30
     ]
   ]
 }
