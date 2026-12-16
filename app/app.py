@@ -75,7 +75,7 @@ def clear_history():
 
 
 def main():
-    st.set_page_config(page_title="COG3 Posture Recognition", layout="centered")
+    st.set_page_config(page_title="COG3 Posture Recognition", layout="wide")
     init_state()
 
     st.title("AI Exercise Posture Recognition")
@@ -98,84 +98,103 @@ def main():
             "Collect real photos and run `python training/train.py` before your final demo."
         )
 
+    left_col, right_col = st.columns([1.0, 1.2], gap="large")
+
     # --- F1: Submit and preview visual input ---
-    st.subheader("1. Submit Full-Body Image")
-    input_mode = st.radio(
-        "Choose input method:",
-        ["Upload Image", "Webcam Snapshot"],
-        horizontal=True,
-    )
-
-    widget_key = f"visual_input_{st.session_state['input_reset_key']}"
-    uploaded_file = None
-    if input_mode == "Upload Image":
-        uploaded_file = st.file_uploader(
-            "Select one full-body front or three-quarter image",
-            type=["jpg", "jpeg", "png", "bmp", "webp"],
-            key=widget_key,
-        )
-    else:
-        uploaded_file = st.camera_input(
-            "Capture a full-body snapshot",
-            key=widget_key,
+    with left_col:
+        st.subheader("1. Submit Full-Body Image")
+        input_mode = st.radio(
+            "Choose input method:",
+            ["Upload Image", "Webcam Snapshot"],
+            horizontal=True,
         )
 
-    if uploaded_file is None:
-        st.info("Upload or capture a full-body image above to begin.")
-    else:
-        raw_bytes = uploaded_file.getvalue()
-        file_digest = hashlib.sha256(raw_bytes).hexdigest()[:12]
-        input_name = getattr(uploaded_file, "name", "webcam_snapshot.jpg")
+        widget_key = f"visual_input_{st.session_state['input_reset_key']}"
+        uploaded_file = None
+        if input_mode == "Upload Image":
+            uploaded_file = st.file_uploader(
+                "Select one full-body front or three-quarter image",
+                type=["jpg", "jpeg", "png", "bmp", "webp"],
+                key=widget_key,
+            )
+        else:
+            uploaded_file = st.camera_input(
+                "Capture a full-body snapshot",
+                key=widget_key,
+            )
 
-        # Clear stale prediction if user switched to a different image
-        if (
-            st.session_state["last_result"] is not None
-            and st.session_state["last_result"].get("digest") != file_digest
-        ):
-            st.session_state["last_result"] = None
+        raw_bytes = None
+        file_digest = None
+        input_name = None
 
-        st.image(raw_bytes, caption=f"Input Preview: {input_name}", width="stretch")
+        if uploaded_file is None:
+            st.info("Upload or capture a full-body image above to begin.")
+        else:
+            raw_bytes = uploaded_file.getvalue()
+            file_digest = hashlib.sha256(raw_bytes).hexdigest()[:12]
+            input_name = getattr(uploaded_file, "name", "webcam_snapshot.jpg")
 
-        col_run, col_retry = st.columns([2, 1])
-        with col_run:
-            analyze_clicked = st.button("Analyze Posture", type="primary", width="stretch")
-        with col_retry:
-            st.button("Retry / Clear Input", on_click=reset_input, width="stretch")
+            # Clear stale prediction if user switched to a different image
+            if (
+                st.session_state["last_result"] is not None
+                and st.session_state["last_result"].get("digest") != file_digest
+            ):
+                st.session_state["last_result"] = None
 
-        # --- F2, F3, F4: Validate features, run saved model, display educational result ---
-        if analyze_clicked:
-            image_bgr = decode_uploaded_bytes(raw_bytes)
-            is_valid, features, status_msg = extract_pose_features(image_bgr)
+            # Keep preview compact and centered so tall portrait images fit cleanly on screen
+            _, img_center, _ = st.columns([1, 4, 1])
+            with img_center:
+                st.image(
+                    raw_bytes,
+                    caption=f"Input Preview: {input_name}",
+                    width=300,
+                )
 
-            if not is_valid:
-                result_record = {
-                    "digest": file_digest,
-                    "input_name": input_name,
-                    "status": "Invalid Input",
-                    "predicted_label": "None",
-                    "description": status_msg,
-                }
-            else:
-                pred_idx = int(model.predict(features.reshape(1, -1))[0])
-                pred_label = label_map[str(pred_idx)]
-                description = EDUCATIONAL_DESCRIPTIONS[pred_label]
-                result_record = {
-                    "digest": file_digest,
-                    "input_name": input_name,
-                    "status": "Valid",
-                    "predicted_label": pred_label,
-                    "description": description,
-                }
+            col_run, col_retry = st.columns([2, 1])
+            with col_run:
+                analyze_clicked = st.button("Analyze Posture", type="primary", width="stretch")
+            with col_retry:
+                st.button("Retry / Clear Input", on_click=reset_input, width="stretch")
 
-            st.session_state["last_result"] = result_record
-            st.session_state["history"].append(result_record)
+            # --- F2, F3, F4: Validate features, run saved model, display educational result ---
+            if analyze_clicked:
+                image_bgr = decode_uploaded_bytes(raw_bytes)
+                is_valid, features, status_msg = extract_pose_features(image_bgr)
 
-        # Render active result for current image
+                if not is_valid:
+                    result_record = {
+                        "digest": file_digest,
+                        "input_name": input_name,
+                        "status": "Invalid Input",
+                        "predicted_label": "None",
+                        "description": status_msg,
+                    }
+                else:
+                    pred_idx = int(model.predict(features.reshape(1, -1))[0])
+                    pred_label = label_map[str(pred_idx)]
+                    description = EDUCATIONAL_DESCRIPTIONS[pred_label]
+                    result_record = {
+                        "digest": file_digest,
+                        "input_name": input_name,
+                        "status": "Valid",
+                        "predicted_label": pred_label,
+                        "description": description,
+                    }
+
+                st.session_state["last_result"] = result_record
+                st.session_state["history"].append(result_record)
+
+    with right_col:
+        st.subheader("2. Recognition Result")
         active = st.session_state["last_result"]
-        if active is not None and active.get("digest") == file_digest:
-            st.subheader("2. Recognition Result")
+
+        if uploaded_file is None or active is None or active.get("digest") != file_digest:
+            st.info("Run posture analysis on an uploaded or captured image to see results here.")
+        else:
             if active["status"] == "Valid":
-                st.success(f"Status: Valid Input | Predicted Posture: **{active['predicted_label']}**")
+                st.success(
+                    f"Status: Valid Input | Predicted Posture: **{active['predicted_label']}**"
+                )
                 st.write(f"**Description:** {active['description']}")
             elif active["status"] == "Manual Review":
                 st.warning(
@@ -184,40 +203,42 @@ def main():
                 )
             else:
                 st.error(f"Status: Invalid Input — {active['description']}")
-                st.caption("Click **Retry / Clear Input** above to submit a valid full-body photo.")
+                st.caption("Click **Retry / Clear Input** on the left to submit a valid full-body photo.")
 
             # --- F5: User-initiated Manual Review option ---
-            if active["status"] != "Manual Review":
+            if active["status"] != "Manual Review" and file_digest is not None:
                 if st.button("Flag for Manual Review (Out-of-Scope Scene)"):
                     review_record = {
                         "digest": file_digest,
                         "input_name": input_name,
                         "status": "Manual Review",
                         "predicted_label": "Manual Review",
-                        "description": "User-selected review for out-of-scope posture, occlusion, or multiple people.",
+                        "description": (
+                            "User-selected review for out-of-scope posture, occlusion, or multiple people."
+                        ),
                     }
                     st.session_state["last_result"] = review_record
                     st.session_state["history"].append(review_record)
                     st.rerun()
 
-    # --- F6: Current-session prediction history and Clear History control ---
-    st.divider()
-    hist_col, clear_col = st.columns([3, 1])
-    with hist_col:
-        st.subheader("3. Current Session History")
-    with clear_col:
-        st.button("Clear History", on_click=clear_history, width="stretch")
+        # --- F6: Current-session prediction history and Clear History control ---
+        st.divider()
+        hist_col, clear_col = st.columns([3, 1])
+        with hist_col:
+            st.subheader("3. Current Session History")
+        with clear_col:
+            st.button("Clear History", on_click=clear_history, width="stretch")
 
-    history = st.session_state["history"]
-    if not history:
-        st.caption("No predictions recorded in this session yet.")
-    else:
-        for idx, item in enumerate(reversed(history), start=1):
-            entry_num = len(history) - idx + 1
-            st.markdown(
-                f"**#{entry_num}** | `{item['input_name']}` — "
-                f"**{item['predicted_label']}** (*{item['status']}*): {item['description']}"
-            )
+        history = st.session_state["history"]
+        if not history:
+            st.caption("No predictions recorded in this session yet.")
+        else:
+            for idx, item in enumerate(reversed(history), start=1):
+                entry_num = len(history) - idx + 1
+                st.markdown(
+                    f"**#{entry_num}** | `{item['input_name']}` — "
+                    f"**{item['predicted_label']}** (*{item['status']}*): {item['description']}"
+                )
 
 
 if __name__ == "__main__":
